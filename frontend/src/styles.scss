@@ -1,0 +1,43 @@
+:root {
+  --heritage-ink: #12302c;
+  --heritage-accent: #f2b544;
+  --heritage-muted: #5b6b68;
+  --heritage-surface: #ffffff;
+  --heritage-bg: #f6f8f7;
+  --heritage-border: #dde5e3;
+  --heritage-font: "Plus Jakarta Sans Variable", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --bs-body-font-family: var(--heritage-font);
+}
+
+html, body { height: 100%; }
+body {
+  margin: 0;
+  background: var(--heritage-bg);
+  color: #1d2a28;
+  font-family: var(--heritage-font);
+  font-size: 1rem;
+  line-height: 1.5;
+}
+a { color: #0f766e; }
+
+.page-title { font-weight: 700; letter-spacing: -.01em; }
+.panel {
+  background: var(--heritage-surface);
+  border: 1px solid var(--heritage-border);
+  border-radius: .75rem;
+  padding: 1.25rem;
+}
+.muted { color: var(--heritage-muted); }
+.money { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.field-label { display: block; font-weight: 600; font-size: .9rem; margin-bottom: .35rem; }
+.field-hint { display: block; font-size: .8rem; color: var(--heritage-muted); margin-top: .25rem; }
+
+/* primeng inputs fill the column */
+.p-select, .p-inputnumber, .p-datepicker, .p-password { width: 100%; }
+.p-inputnumber-input, .p-password-input { width: 100%; }
+
+/* no underline on primeng link buttons */
+a.p-button, a.p-button:hover { text-decoration: none; }
+
+/* same font for primeng controls */
+button, input, select, textarea, .p-component { font-family: var(--heritage-font); }

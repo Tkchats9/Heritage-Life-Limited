@@ -1,0 +1,42 @@
+<a class="visually-hidden-focusable skip-link" href="#main">Skip to content</a>
+<p-toast position="top-center" />
+
+<header class="site-header">
+  <nav class="container d-flex align-items-center justify-content-between py-2">
+    <a routerLink="/" class="brand" (click)="menuOpen.set(false)">
+      <i class="pi pi-shield" aria-hidden="true"></i>
+      <span>Heritage Life <strong> Limited</strong></span>
+    </a>
+    <button class="menu-toggle d-md-none" type="button" [attr.aria-expanded]="menuOpen()"
+            aria-controls="main-nav" (click)="menuOpen.set(!menuOpen())">
+      <i class="pi" [class.pi-bars]="!menuOpen()" [class.pi-times]="menuOpen()" aria-hidden="true"></i>
+      <span class="visually-hidden">Menu</span>
+    </button>
+    <ul id="main-nav" class="nav-links" [class.open]="menuOpen()" (click)="menuOpen.set(false)">
+      <li><a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Compare plans</a></li>
+      @if (auth.isAdmin()) {
+        <li><a routerLink="/admin" routerLinkActive="active">Admin</a></li>
+      }
+      @if (auth.isLoggedIn()) {
+        <li class="user-item">
+          <span class="user-name"><i class="pi pi-user me-1" aria-hidden="true"></i>{{ auth.username() }}</span>
+          <button type="button" class="signout" (click)="auth.logout()"><i class="pi pi-sign-out me-1" aria-hidden="true"></i>Sign out</button>
+        </li>
+      } @else {
+        <li><a routerLink="/login" routerLinkActive="active"><i class="pi pi-lock me-1" aria-hidden="true"></i>Admin sign in</a></li>
+      }
+    </ul>
+  </nav>
+</header>
+
+<main id="main" class="flex-grow-1">
+  <router-outlet />
+</main>
+
+<footer class="site-footer">
+  <div class="container py-4 small">
+    <p class="mb-0 text-body-secondary">
+      © {{ year }} Heritage Life Limited
+    </p>
+  </div>
+</footer>

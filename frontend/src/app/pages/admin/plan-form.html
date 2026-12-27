@@ -1,0 +1,148 @@
+<a routerLink="/admin/plans" class="text-decoration-none small"><i class="pi pi-arrow-left me-1"></i>All plans</a>
+<h1 class="h3 page-title mt-2 mb-3">{{ id() ? 'Edit plan' : 'Add a plan' }}</h1>
+
+@if (!providers().length && !id()) {
+  <p-message severity="warn" styleClass="mb-3">
+    <span>Add a provider first. Every plan belongs to a provider. <a routerLink="/admin/providers/new">Add provider</a></span>
+  </p-message>
+}
+
+<form [formGroup]="form" (ngSubmit)="save()" novalidate>
+  <section class="panel mb-3">
+    <h2 class="h6 text-uppercase muted">Plan</h2>
+    <div class="row g-3">
+      <div class="col-md-6">
+        <label class="field-label" for="provider">Provider *</label>
+        <p-select inputId="provider" formControlName="provider" [options]="providers()" optionLabel="name" optionValue="id"
+                  placeholder="Choose provider" [filter]="true" [invalid]="invalid('provider')" />
+      </div>
+      <div class="col-md-6">
+        <label class="field-label" for="name">Plan name *</label>
+        <input pInputText id="name" formControlName="name" class="w-100" [invalid]="invalid('name')" />
+      </div>
+      <div class="col-md-6">
+        <label class="field-label" for="policy_type">Type of policy *</label>
+        <p-select inputId="policy_type" formControlName="policy_type" [options]="options()?.policy_types ?? []"
+                  optionLabel="label" optionValue="value" placeholder="Choose" [invalid]="invalid('policy_type')" />
+      </div>
+      <div class="col-md-6">
+        <label class="field-label" for="cover_type">Who it covers *</label>
+        <p-select inputId="cover_type" formControlName="cover_type" [options]="options()?.cover_types ?? []"
+                  optionLabel="label" optionValue="value" placeholder="Choose" [invalid]="invalid('cover_type')" />
+      </div>
+      <div class="col-md-6">
+        <label class="field-label" for="policy_term_years">Cover lasts (years){{ form.value.policy_type === 'term_life' ? ' *' : '' }}</label>
+        <p-inputnumber inputId="policy_term_years" formControlName="policy_term_years" [min]="1" [max]="60" suffix=" years"
+                       [placeholder]="form.value.policy_type === 'term_life' ? 'e.g. 10' : 'Leave blank if cover lasts for life'" />
+        <small class="field-hint">Required for term life. Leave blank for whole of life and lifelong funeral cover.</small>
+      </div>
+      <div class="col-md-6 d-flex align-items-end gap-2 pb-1">
+        <p-toggleswitch inputId="is_active" formControlName="is_active" />
+        <label for="is_active">Active (visible to clients)</label>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel mb-3">
+    <h2 class="h6 text-uppercase muted">Price</h2>
+    <div class="row g-3">
+      <div class="col-sm-4">
+        <label class="field-label" for="monthly_premium">Monthly premium *</label>
+        <p-inputnumber inputId="monthly_premium" formControlName="monthly_premium" [minFractionDigits]="2" [maxFractionDigits]="2"
+                       [min]="0" [invalid]="invalid('monthly_premium')" />
+      </div>
+      <div class="col-sm-4">
+        <label class="field-label" for="currency">Currency *</label>
+        <p-select inputId="currency" formControlName="currency" [options]="options()?.currencies ?? []" optionLabel="label" optionValue="value" />
+        <small class="field-hint">Used for both premium and benefit.</small>
+      </div>
+      <div class="col-sm-4">
+        <label class="field-label" for="price_status">Price status *</label>
+        <p-select inputId="price_status" formControlName="price_status" [options]="options()?.price_statuses ?? []" optionLabel="label" optionValue="value" />
+      </div>
+      <div class="col-sm-4">
+        <label class="field-label" for="last_updated">Information last updated *</label>
+        <p-datepicker inputId="last_updated" formControlName="last_updated" dateFormat="d M yy" [maxDate]="today"
+                      [showIcon]="true" [readonlyInput]="true" appendTo="body" />
+      </div>
+    </div>
+  </section>
+
+  <section class="panel mb-3">
+    <h2 class="h6 text-uppercase muted">What it pays</h2>
+    <div class="row g-3">
+      <div class="col-sm-6">
+        <label class="field-label" for="benefit_type">Paid as *</label>
+        <p-select inputId="benefit_type" formControlName="benefit_type" [options]="options()?.benefit_types ?? []"
+                  optionLabel="label" optionValue="value" placeholder="Choose" [invalid]="invalid('benefit_type')" />
+      </div>
+      <div class="col-sm-6">
+        <label class="field-label" for="benefit_amount">Cover amount (sum assured) *</label>
+        <p-inputnumber inputId="benefit_amount" formControlName="benefit_amount" [min]="0" [maxFractionDigits]="2"
+                       [prefix]="(form.value.currency ?? '') + ' '" [invalid]="invalid('benefit_amount')" />
+        <small class="field-hint">Amount paid on death, or the stated value of funeral services.</small>
+      </div>
+      <div class="col-12">
+        <label class="field-label" for="extra_benefits">Extra benefits</label>
+        <textarea pTextarea id="extra_benefits" formControlName="extra_benefits" rows="2" class="w-100"
+                  placeholder="e.g. Premiums waived if permanently disabled; critical illness payout"></textarea>
+      </div>
+      <div class="col-12">
+        <label class="field-label" for="services_description">Funeral services included</label>
+        <textarea pTextarea id="services_description" formControlName="services_description" rows="2" class="w-100"
+                  placeholder="e.g. Coffin, hearse within 100 km, tent and chairs"></textarea>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel mb-3">
+    <h2 class="h6 text-uppercase muted">People covered and age limits</h2>
+    <div class="row g-3">
+      <div class="col-sm-3">
+        <label class="field-label" for="people_covered">Max people covered *</label>
+        <p-inputnumber inputId="people_covered" formControlName="people_covered" [min]="1" [showButtons]="true" [invalid]="invalid('people_covered')" />
+      </div>
+      <div class="col-sm-9">
+        <label class="field-label" for="who_is_covered">Who is covered (plain language)</label>
+        <input pInputText id="who_is_covered" formControlName="who_is_covered" class="w-100"
+               placeholder="e.g. Main member, spouse and up to 4 children" />
+      </div>
+      <div class="col-sm-4">
+        <label class="field-label" for="min_entry_age">Minimum entry age *</label>
+        <p-inputnumber inputId="min_entry_age" formControlName="min_entry_age" [min]="0" [max]="120" suffix=" yrs" />
+      </div>
+      <div class="col-sm-4">
+        <label class="field-label" for="max_entry_age">Maximum entry age *</label>
+        <p-inputnumber inputId="max_entry_age" formControlName="max_entry_age" [min]="0" [max]="120" suffix=" yrs" />
+      </div>
+      <div class="col-sm-4">
+        <label class="field-label" for="child_age_limit">Children covered until age</label>
+        <p-inputnumber inputId="child_age_limit" formControlName="child_age_limit" [min]="0" [max]="40" suffix=" yrs" placeholder="No children" />
+      </div>
+    </div>
+  </section>
+
+  <section class="panel mb-3">
+    <h2 class="h6 text-uppercase muted">Conditions and buying</h2>
+    <div class="row g-3">
+      <div class="col-sm-4">
+        <label class="field-label" for="waiting_period_months">Waiting period *</label>
+        <p-inputnumber inputId="waiting_period_months" formControlName="waiting_period_months" [min]="0" [max]="60" suffix=" months" />
+      </div>
+      <div class="col-sm-8">
+        <label class="field-label" for="buy_url">Link to buy or apply</label>
+        <input pInputText id="buy_url" formControlName="buy_url" class="w-100" placeholder="https://" [invalid]="invalid('buy_url')" />
+      </div>
+      <div class="col-12">
+        <label class="field-label" for="main_exclusions">Main exclusions</label>
+        <textarea pTextarea id="main_exclusions" formControlName="main_exclusions" rows="3" class="w-100"></textarea>
+      </div>
+    </div>
+  </section>
+
+  @if (error()) { <p-message severity="error" [text]="error()" styleClass="mb-3" /> }
+  <div class="d-flex gap-2">
+    <p-button type="submit" label="Save plan" icon="pi pi-check" [loading]="saving()" />
+    <a pButton routerLink="/admin/plans" label="Cancel" [text]="true" severity="secondary"></a>
+  </div>
+</form>

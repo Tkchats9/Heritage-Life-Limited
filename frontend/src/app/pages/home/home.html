@@ -1,0 +1,213 @@
+<section class="hero">
+  <div class="container py-4 py-lg-5">
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-7">
+        <h1 class="page-title hero-title mb-2">Find life cover that fits your budget</h1>
+        <p class="hero-text mb-4 d-none d-sm-block">
+          Compare term life, whole of life and funeral cover from different providers side by side: what they cost each month, how much they pay and for how long.
+        </p>
+
+        <form class="quick-search" (submit)="$event.preventDefault(); search()" aria-label="Quick budget search">
+          <label class="quick-label" for="quick_premium">How much can you pay each month?</label>
+          <div class="quick-row">
+            <p-select inputId="quick_currency" [formControl]="form.controls.currency" [options]="options()?.currencies ?? []"
+                      optionLabel="value" optionValue="value" placeholder="USD" ariaLabel="Currency" class="quick-currency" />
+            <p-inputnumber inputId="quick_premium" [formControl]="form.controls.max_premium" [min]="0"
+                           [maxFractionDigits]="2" placeholder="e.g. 10" class="quick-amount" />
+            <p-button type="submit" label="Find plans" icon="pi pi-search" class="quick-go" styleClass="w-100" />
+          </div>
+          <button type="button" class="more-options" (click)="openFullSearch()">
+            <i class="pi pi-sliders-h me-1" aria-hidden="true"></i>More options: type of policy, your age, cover amount
+          </button>
+        </form>
+      </div>
+
+      <div class="col-lg-5 d-none d-lg-block">
+        <ol class="steps">
+          <li><span class="step-icon"><i class="pi pi-wallet"></i></span>
+            <div><strong>Tell us your budget</strong><br />Only what you can pay each month. No name or phone number needed.</div></li>
+          <li><span class="step-icon"><i class="pi pi-th-large"></i></span>
+            <div><strong>Compare what you get</strong><br />See the cover amount, how long it lasts and who is covered next to each price.</div></li>
+          <li><span class="step-icon"><i class="pi pi-phone"></i></span>
+            <div><strong>Contact the provider</strong><br />Confirm the final price with them and apply.</div></li>
+        </ol>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="container">
+    <section id="results" aria-live="polite">
+    <nav class="cover-tabs" aria-label="Type of policy">
+      @for (t of policyTabs(); track t.value) {
+        <button type="button" class="cover-tab" [class.active]="(form.value.policy_type ?? '') === t.value"
+                [attr.aria-pressed]="(form.value.policy_type ?? '') === t.value" (click)="pickPolicy(t.value)">
+          <i class="pi {{ t.icon }}" aria-hidden="true"></i>
+          <span>{{ t.label }}</span>
+        </button>
+      }
+    </nav>
+
+      <div class="d-flex flex-wrap gap-2 justify-content-between align-items-end mb-3 results-head">
+        <div>
+          <h2 class="h4 mb-0">
+            @if (loading()) { Loading plans… }
+            @else if (result(); as r) {
+              @if (r.filtered && r.count === 0) { No exact matches }
+              @else if (r.filtered) { {{ r.count }} plan{{ r.count === 1 ? '' : 's' }} match{{ r.count === 1 ? 'es' : '' }} your needs }
+              @else { All plans }
+            }
+          </h2>
+          @if (result()?.other_currency_count) {
+            <div class="small muted">
+              {{ result()!.other_currency_count }} plan{{ result()!.other_currency_count === 1 ? ' is' : 's are' }}
+              priced in another currency and not shown. Change the currency to see {{ result()!.other_currency_count === 1 ? 'it' : 'them' }}.
+            </div>
+          }
+        </div>
+        <div class="d-flex flex-wrap gap-2 align-items-end">
+          <p-button [label]="showFilters() ? 'Hide search' : 'Search by budget'" icon="pi pi-sliders-h"
+                    [outlined]="showFilters()" (onClick)="showFilters.set(!showFilters())"
+                    [attr.aria-expanded]="showFilters()" ariaControls="filters" />
+        <div class="sort-box">
+          <label class="field-label mb-1" for="sort">Sort by</label>
+          <p-select inputId="sort" [formControl]="sort" [options]="options()?.sort_options ?? []"
+                    optionLabel="label" optionValue="value" />
+        </div>
+        </div>
+      </div>
+
+      @if (summary().length && !showFilters()) {
+        <div class="search-summary mb-3">
+          <span class="small fw-semibold me-1">Your search:</span>
+          @for (item of summary(); track item) { <span class="chip">{{ item }}</span> }
+          <button type="button" class="link-btn" (click)="openFullSearch()">Change</button>
+          <button type="button" class="link-btn" (click)="clear()">Show all plans</button>
+        </div>
+      }
+
+      @if (showFilters()) {
+      <form id="filters" class="panel filters mb-3" [formGroup]="form" (ngSubmit)="search()">
+        <h2 class="h5">Search by budget</h2>
+        <p class="small muted">Fill in only what matters to you. Everything is optional.</p>
+        <div class="row g-3">
+
+        <div class="col-md-6 col-xl-4">
+          <label class="field-label" for="max_premium">Most I can pay each month</label>
+          <div class="d-flex gap-2">
+            <p-select inputId="currency" formControlName="currency" [options]="options()?.currencies ?? []"
+                      optionLabel="value" optionValue="value" ariaLabel="Currency" class="currency-select"
+                      placeholder="Any" [showClear]="true" />
+            <p-inputnumber inputId="max_premium" formControlName="max_premium" mode="decimal"
+                           [minFractionDigits]="0" [maxFractionDigits]="2" [min]="0" placeholder="e.g. 10" class="flex-grow-1" />
+          </div>
+          <small class="field-hint">Only plans priced in this currency are compared. If you enter an amount without a currency, we use USD.</small>
+        </div>
+
+        <div class="col-md-6 col-xl-4">
+          <label class="field-label" for="policy_type">Type of policy</label>
+          <p-select inputId="policy_type" formControlName="policy_type" [options]="options()?.policy_types ?? []"
+                    optionLabel="label" optionValue="value" placeholder="Any type of policy" [showClear]="true" />
+          <small class="field-hint">Term life lasts a set number of years. Whole of life and funeral cover last for life.</small>
+        </div>
+
+        <div class="col-md-6 col-xl-4">
+          <label class="field-label" for="age">Your age</label>
+          <p-inputnumber inputId="age" formControlName="age" [min]="0" [max]="100" placeholder="e.g. 35" />
+          <small class="field-hint">Used only to hide plans you are too young or too old to join. Not saved.</small>
+        </div>
+
+        <div class="col-md-6 col-xl-4">
+          <label class="field-label" for="cover_type">Who is the cover for?</label>
+          <p-select inputId="cover_type" formControlName="cover_type" [options]="options()?.cover_types ?? []"
+                    optionLabel="label" optionValue="value" placeholder="Any type of cover" [showClear]="true" />
+        </div>
+
+        <div class="col-md-6 col-xl-4">
+          <label class="field-label" for="people">Number of people to cover</label>
+          <p-inputnumber inputId="people" formControlName="people" [min]="1" [max]="50" [showButtons]="true"
+                         placeholder="e.g. 4" />
+          <small class="field-hint">Count yourself and everyone you want on the plan.</small>
+        </div>
+
+        <div class="col-md-6 col-xl-4">
+          <span class="field-label" id="benefit-label">How should it pay out?</span>
+          <p-selectbutton formControlName="benefit_type" [options]="options()?.benefit_types ?? []"
+                          optionLabel="label" optionValue="value" [allowEmpty]="true"
+                          ariaLabelledBy="benefit-label" class="benefit-buttons" />
+          <small class="field-hint">"Cash payout" also shows plans that pay cash and services.</small>
+        </div>
+
+        <div class="col-md-6 col-xl-4">
+          <label class="field-label" for="min_benefit">Smallest cover amount I'd accept</label>
+          <p-inputnumber inputId="min_benefit" formControlName="min_benefit" [min]="0"
+                         [prefix]="(form.value.currency ?? 'USD') + ' '" placeholder="e.g. 1,500" />
+        </div>
+
+        <div class="col-md-6 col-xl-4">
+          <label class="field-label" for="max_waiting">Longest waiting period I'd accept</label>
+          <p-select inputId="max_waiting" formControlName="max_waiting_months" [options]="waitingChoices"
+                    optionLabel="label" optionValue="value" placeholder="Any waiting period" [showClear]="true" />
+          <small class="field-hint">The time after you join before you can claim.</small>
+        </div>
+
+        </div>
+        <div class="d-flex flex-wrap gap-2 mt-4">
+          <p-button type="submit" label="Show matching plans" icon="pi pi-search" />
+          <p-button type="button" label="Clear search" [text]="true" severity="secondary" (onClick)="clear()" />
+          <p-button type="button" label="Close" [text]="true" severity="secondary" (onClick)="showFilters.set(false)" />
+        </div>
+        <p class="small muted mt-3 mb-0">
+          <i class="pi pi-lock me-1" aria-hidden="true"></i>We don't ask for your name or contact details, and we don't save what you enter.
+        </p>
+      </form>
+      }
+
+      
+
+      @if (error()) {
+        <p-message severity="error" [text]="error()" styleClass="mb-3" />
+      }
+
+      @if (loading()) {
+        <div class="row g-3">
+          @for (i of [1, 2, 3, 4]; track i) {
+            <div class="col-md-6 col-xl-4"><p-skeleton height="18rem" borderRadius=".75rem" /></div>
+          }
+        </div>
+      } @else if (result(); as r) {
+        @if (r.results.length) {
+          <div class="row g-3">
+            @for (p of r.results; track p.id) {
+              <div class="col-md-6 col-xl-4"><app-plan-card [plan]="p" /></div>
+            }
+          </div>
+        } @else {
+          <div class="panel no-match mb-3">
+            <h3 class="h5"><i class="pi pi-exclamation-circle me-2" aria-hidden="true"></i>No plan matches everything you asked for</h3>
+            <p class="mb-0">
+              @if (r.closest.length) {
+                Here are the closest options. Under each one we show exactly where it falls short, so you can decide if it still works for you.
+              } @else {
+                There are no plans in this currency yet. Try another currency or clear your filters.
+              }
+            </p>
+          </div>
+          <div class="row g-3">
+            @for (c of r.closest; track c.plan.id) {
+              <div class="col-md-6 col-xl-4">
+                <app-plan-card [plan]="c.plan">
+                  <div class="shortfalls">
+                    <div class="small fw-semibold mb-1">Where it differs from what you asked</div>
+                    <ul class="small mb-0">
+                      @for (d of c.differences; track d) { <li>{{ d }}</li> }
+                    </ul>
+                  </div>
+                </app-plan-card>
+              </div>
+            }
+          </div>
+        }
+      }
+    </section>
+</div>

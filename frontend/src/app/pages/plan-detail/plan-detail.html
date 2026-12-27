@@ -1,0 +1,116 @@
+<div class="container py-4">
+  <a routerLink="/" class="back-link" (click)="$event.preventDefault(); back()" href="/">
+    <i class="pi pi-arrow-left me-1" aria-hidden="true"></i>Back to results
+  </a>
+
+  @if (error()) {
+    <p-message severity="warn" [text]="error()" styleClass="mt-3" />
+    <p class="mt-3"><a routerLink="/">See all plans</a></p>
+  } @else if (plan(); as p) {
+    <div class="row g-4 mt-1">
+      <div class="col-lg-8">
+        <section class="panel">
+          <div class="d-flex gap-3 align-items-center mb-3">
+            <app-provider-logo [name]="p.provider.name" [logo]="p.provider.logo" [size]="64" />
+            <div>
+              <div class="muted">{{ p.provider.name }}</div>
+              <h1 class="page-title h2 mb-1">{{ p.name }}</h1>
+              <div class="d-flex flex-wrap gap-1">
+                <p-tag [value]="p.policy_type_label" />
+                <p-tag [value]="p.cover_type_label" severity="secondary" />
+              </div>
+            </div>
+          </div>
+
+          <div class="price-box">
+            <div>
+              <span class="money display-6 fw-bold">{{ p.currency }} {{ p.monthly_premium | number: '1.2-2' }}</span>
+              <span class="muted"> per month</span>
+            </div>
+            <div class="small mt-1">
+              @if (p.price_status === 'confirmed') {
+                <p-tag value="Confirmed price" severity="success" icon="pi pi-check" />
+              } @else {
+                <p-tag value="Indicative price" severity="warn" icon="pi pi-info-circle" />
+              }
+              <span class="ms-2">Last updated {{ p.last_updated | date: 'd MMMM y' }}</span>
+            </div>
+            @if (p.is_stale) {
+              <p-message severity="warn" styleClass="mt-2" text="This price has not been updated for more than 6 months and may have changed." />
+            }
+            <p class="small muted mt-2 mb-0">
+              Your final premium may differ. It depends on details such as the ages of the people covered.
+              We'll confirm it with you before you buy.
+            </p>
+          </div>
+
+          <h2 class="h5 mt-4">What the plan pays</h2>
+          <dl class="detail-list">
+            <div><dt>Cover amount</dt><dd class="money">{{ p.currency }} {{ p.benefit_amount | number: '1.0-2' }}</dd></div>
+            <div><dt>Paid as</dt><dd>{{ p.benefit_type_label }}</dd></div>
+            <div><dt>Cover lasts</dt><dd>{{ p.policy_term_years ? p.policy_term_years + ' years from the start date' : 'For the rest of your life, as long as premiums are paid' }}</dd></div>
+            @if (p.extra_benefits) {
+              <div><dt>Extra benefits</dt><dd>{{ p.extra_benefits }}</dd></div>
+            }
+            @if (p.services_description) {
+              <div><dt>Services included</dt><dd>{{ p.services_description }}</dd></div>
+            }
+          </dl>
+
+          <h2 class="h5 mt-4">Who is covered</h2>
+          <dl class="detail-list">
+            <div><dt>Maximum people covered</dt><dd>{{ p.people_covered }}</dd></div>
+            @if (p.who_is_covered) { <div><dt>Who can be on the plan</dt><dd>{{ p.who_is_covered }}</dd></div> }
+            <div><dt>Age to join</dt><dd>{{ p.min_entry_age }} to {{ p.max_entry_age }} years</dd></div>
+            @if (p.child_age_limit !== null) { <div><dt>Children covered until</dt><dd>Age {{ p.child_age_limit }}</dd></div> }
+          </dl>
+
+          <h2 class="h5 mt-4">Conditions</h2>
+          <dl class="detail-list">
+            <div>
+              <dt>Waiting period</dt>
+              <dd>
+                @if (p.waiting_period_months === 0) { None. You can claim from the start. }
+                @else { {{ p.waiting_period_months }} months. You cannot claim for a natural death during this time. }
+              </dd>
+            </div>
+            <div><dt>Main exclusions</dt><dd class="pre-line">{{ p.main_exclusions || 'Not provided. Ask us for details.' }}</dd></div>
+          </dl>
+          <p class="small muted mb-0">This is a summary. Read the full terms and conditions before you buy.</p>
+        </section>
+      </div>
+
+      <aside class="col-lg-4">
+        <section class="panel contact">
+          <h2 class="h5">Get this plan</h2>
+          <p class="small">Contact us about <strong>{{ p.name }}</strong> from {{ p.provider.name }}. We'll confirm your premium and help you apply.</p>
+          @if (contact(); as c) {
+            @if (c.whatsapp) {
+              <a pButton [href]="whatsAppLink(c.whatsapp, p.name, p.provider.name)" target="_blank" rel="noopener noreferrer"
+                 label="Chat on WhatsApp" icon="pi pi-whatsapp" class="w-100 mb-2"></a>
+            }
+            @if (c.phone) {
+              <a pButton [href]="telLink(c.phone)" label="Call {{ c.phone }}" icon="pi pi-phone" [outlined]="true" class="w-100 mb-3"></a>
+            }
+            <dl class="contact-list mb-0">
+              @if (c.contact_person) { <dd><i class="pi pi-user" aria-hidden="true"></i>{{ c.contact_person }}</dd> }
+              @if (c.email) { <dd><i class="pi pi-envelope" aria-hidden="true"></i><a [href]="mailLink(c.email, p.name, p.provider.name)">{{ c.email }}</a></dd> }
+              @if (c.website) { <dd><i class="pi pi-globe" aria-hidden="true"></i><a [href]="c.website" target="_blank" rel="noopener noreferrer">{{ c.website }}</a></dd> }
+              @if (c.address) { <dd><i class="pi pi-map-marker" aria-hidden="true"></i><span class="pre-line">{{ c.address }}</span></dd> }
+              @if (c.office_hours) { <dd><i class="pi pi-clock" aria-hidden="true"></i>{{ c.office_hours }}</dd> }
+            </dl>
+            @if (!c.phone && !c.whatsapp && !c.email && !c.website && !c.address) {
+              <p class="small muted mb-0">Contact details will be added soon.</p>
+            }
+          }
+          @if (p.buy_url) {
+            <a pButton [href]="p.buy_url" target="_blank" rel="noopener noreferrer" label="Apply online"
+               icon="pi pi-external-link" iconPos="right" [text]="true" class="w-100 mt-2"></a>
+          }
+        </section>
+      </aside>
+    </div>
+  } @else {
+    <div class="mt-3"><p-skeleton height="30rem" borderRadius=".75rem" /></div>
+  }
+</div>

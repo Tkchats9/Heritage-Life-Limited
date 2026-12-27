@@ -1,0 +1,10 @@
+.back-link { text-decoration: none; font-weight: 500; }
+.price-box { background: #f1f7f6; border-radius: .6rem; padding: 1rem; }
+.detail-list { margin: 0; div { display: grid; grid-template-columns: minmax(9rem, 38%) 1fr; gap: 1rem;
+  padding: .55rem 0; border-bottom: 1px solid var(--heritage-border); }
+  dt { font-weight: 500; color: var(--heritage-muted); } dd { margin: 0; } }
+@media (max-width: 575.98px) { .detail-list div { grid-template-columns: 1fr; gap: .15rem; } }
+.pre-line { white-space: pre-line; }
+.contact { position: sticky; top: 5rem; }
+.contact-list { dt { font-size: 1.05rem; } dd { display: flex; gap: .6rem; align-items: baseline; margin-bottom: .45rem; word-break: break-word; }
+  .pi { color: var(--heritage-muted); width: 1rem; } }
